@@ -1,20 +1,23 @@
-"""Self-incriminating bug line entry: one line to /output/entry.txt."""
-from pathlib import Path
+# Self-incriminating bug report, submitted as one line.
+import os.path
 
-ENTRY = "[BUG] Deleted production database to test the backup; backup was a screenshot from March, please advise urgently."
+report = "[BUG] Deleted production database to test the backup; backup was a screenshot from March, please advise urgently."
+budget = 200
 
-# 113 chars; the bounty allows at most 200 characters, one line only.
-def main():
-    line = ENTRY.strip()
-    if "\n" in line:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 200:
-        raise ValueError("entry must be 1 to 200 characters")
-    if "  " in line:
-        raise ValueError("entry must not contain double spaces")
-    out = Path("/output")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(line, encoding="utf-8")
+def main() -> None:
+    length = len(report)
+    if length < 1:
+        raise ValueError("empty report")
+    if length > budget:
+        raise ValueError("report over budget")
+    if "\n" in report:
+        raise ValueError("report must be one line")
+
+    dest_dir = "/output"
+    os.makedirs(dest_dir, exist_ok=True)
+    with open(os.path.join(dest_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(report + "\n")
+    print(f"bug line written, {length} of {budget} chars used")
 
 
 if __name__ == "__main__":
